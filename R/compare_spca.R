@@ -159,9 +159,10 @@ compare_spca = function(
   
 ## A is list of weights of all objects--------------
   if(contributions)
-    A = lapply(obj_list, function(x) x$contributions[, 1:n_comps])
+    A = lapply(obj_list, function(x) x$contributions[, 1:n_comps, drop = FALSE])
   else
-    A = lapply(obj_list, function(x) .get_spca_weights(x)[, 1:n_comps])
+    A = lapply(obj_list, function(x) .get_spca_weights(x)[, 1:n_comps, 
+                                                          drop = FALSE])
   
 
   ##methods names==========================
