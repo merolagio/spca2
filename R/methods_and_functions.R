@@ -205,7 +205,7 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
       # correlation of X a_j with X v_j: cov / (sd_scores * sd_pc)
       cor_pc = colSums(Z * XV) /
         sqrt((nrow(X) - 1) * colSums(Z^2) * pc_values)
-      spc_cor = if (k == 1L) matrix(1, 1L, 1L) else cov2cor(G)
+      spc_cor = if (k == 1L) matrix(1, 1L, 1L) else var2corC(G)
     } else {
       if (!is.matrix(S) || !is.numeric(S) || any(!is.finite(S)) ||
           !identical(dim(S), c(nrow(A), nrow(A))) ||
@@ -236,7 +236,7 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
       cv = .tall_cumulative_variance(G, H)
       ve = diff(c(0, cv))
       cor_pc = colSums(A * SV) / sqrt(diag(G) * pc_values)
-      spc_cor = if (k == 1L) matrix(1, 1L, 1L) else cov2cor(G)
+      spc_cor = if (k == 1L) matrix(1, 1L, 1L) else var2corC(G)
     }
   } else {
     # fat matrix: work in observation space with K = XX'/(n-1) (n x n)
@@ -834,8 +834,17 @@ show_correlations.spca = function(
     
     if (is.null(spc_correlations)) {
       scores = object[["scores"]]
-      if (is.matrix(scores) && is.numeric(scores))
-        spc_correlations = stats::cor(scores)
+      if (is.matrix(scores) && is.numeric(scores) && nrow(scores) > 1L &&
+          ncol(scores) > 0L && !anyNA(scores)) {
+        # The score kernel computes cosines, so use centered covariance
+        # for uncentered scores and for the one-column case.
+        if (ncol(scores) > 1L && all(colMeans(scores) == 0)) {
+          spc_correlations = makeCorScoresC(scores)
+        } else {
+          spc_correlations = var2corC(stats::cov(scores))
+        }
+        diag(spc_correlations) = 1
+      }
     }
     
     if (!is.matrix(spc_correlations) || !is.numeric(spc_correlations) ||
