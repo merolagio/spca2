@@ -4,6 +4,8 @@
 - fixed compare_spca  with n_comps = 1
 - added automatic detection of indices to change_sign
 - compare_spca now detects methods names if passed in the object list
+- eliminated spurious calls to R cor() and optimized corC with blockwise
+    multiplication. cor_nocopy executes centering and scaling.
 
 
 # spca2 0.1.0 (changes from spca 1.1.5)
