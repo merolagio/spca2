@@ -22,8 +22,11 @@
 #'   Values starting with \code{"b"} use bars; values starting with
 #'    \code{"p"} use points. Other values default to bars.
 #' @param methods_names An optional character vector (default \code{NULL})
-#'  with one label per object. If \code{NULL}, labels are 
-#'  \code{M1}, ..., \code{Mk}.
+#'   with one label per object. Explicit labels take precedence. If
+#'   \code{NULL}, use \code{names(obj_list)}. Unnamed or missing entries
+#'   receive positional labels such as \code{M1} or \code{M2}.
+#'   These labels appear in the plot and, when \code{col_short_names = FALSE},
+#'   in the table column names.
 #' @param x_axis_var_names A logical value (default \code{FALSE}). If
 #'   \code{TRUE}, show variable names on the x axis of the weights plot.
 #' @param col_grouplines A character scalar (default \code{"black"}). Color of
@@ -56,7 +59,8 @@
 #' data(holzinger)
 #' ho_uspca = spca(holzinger, n_comps = 4, method = "u")
 #' ho_cspca = spca(holzinger, n_comps = 4, method = "c")
-#' compare_spca(list(ho_uspca, ho_cspca))
+#' compare_spca(list(uSPCA = ho_uspca, cSPCA = ho_cspca),
+#'              col_short_names = FALSE)
 #'
 #' @family spca
 #' @export
@@ -125,7 +129,12 @@ compare_spca = function(
 # n_objects is number of spca objects
   n_objects = length(obj_list)
   
-  if(!is.null(methods_names)){
+  if (is.null(methods_names)) {
+    methods_names = names(obj_list)
+    if (is.null(methods_names)) methods_names = character(n_objects)
+    blank = which(is.na(methods_names) | !nzchar(methods_names))
+    if (length(blank)) methods_names[blank] = paste0("M", blank)
+  } else {
     if(!is.character(methods_names) || anyNA(methods_names))
       stop("methods_names must be NULL or a character vector without missing values")
     if(length(methods_names) != n_objects)
@@ -165,13 +174,6 @@ compare_spca = function(
                                                           drop = FALSE])
   
 
-  ##methods names==========================
-
-  if(is.null(methods_names)){
-    methods_names = c(paste0("M", 1:n_objects))  
-  }
-
-  
 # graphic parameters  
   pchlist = c(15:20,7:14)
   
