@@ -2,6 +2,9 @@
 - spca() returns lists with weights and indices in the order they were selected
 - new_spca is more efficient and takes a pca() output to increase speed
 - fixed compare_spca  with n_comps = 1
+- added automatic detection of indices to change_sign
+- compare_spca now detects methods names if passed in the object list
+
 
 # spca2 0.1.0 (changes from spca 1.1.5)
 - replaced the power method with Spectra truncated eigendecomposition
